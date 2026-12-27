@@ -4,7 +4,13 @@
     android:height="108dp"
     android:viewportWidth="108"
     android:viewportHeight="108">
-    <path
-        android:fillColor="#0F3D1E"
-        android:pathData="M34,26h40c2.2,0 4,1.8 4,4v48c0,2.2 -1.8,4 -4,4H34c-2.2,0 -4,-1.8 -4,-4V30c0,-2.2 1.8,-4 4,-4zM38,34v10h32V34H38zM38,50v6h6v-6h-6zM51,50v6h6v-6h-6zM64,50v6h6v-6h-6zM38,61v6h6v-6h-6zM51,61v6h6v-6h-6zM64,61v13h6V61h-6zM38,72v2h21v-2H38z" />
+    <group
+        android:pivotX="54"
+        android:pivotY="54"
+        android:scaleX="0.72"
+        android:scaleY="0.72">
+        <path
+            android:fillColor="#000000"
+            android:pathData="M37,24h34c2.8,0 5,2.2 5,5v50c0,2.8 -2.2,5 -5,5H37c-2.8,0 -5,-2.2 -5,-5V29c0,-2.8 2.2,-5 5,-5zm0,3.6c-0.8,0 -1.4,0.6 -1.4,1.4v50c0,0.8 0.6,1.4 1.4,1.4h34c0.8,0 1.4,-0.6 1.4,-1.4V29c0,-0.8 -0.6,-1.4 -1.4,-1.4H37zm3.4,5.4h27.2v11.6H40.4V33zm3.6,3.6v4.4h20v-4.4H44zm-3.6,14.8h5.2v5.2h-5.2v-5.2zm11,0h5.2v5.2h-5.2v-5.2zm11,0h5.2v5.2h-5.2v-5.2zm-22,9.8h5.2v5.2h-5.2v-5.2zm11,0h5.2v5.2h-5.2v-5.2zm11,0h5.2v15h-5.2V61.2zm-22,9.8h5.2v5.2h-5.2V71zm11,0h5.2v5.2h-5.2V71z" />
+    </group>
 </vector>
