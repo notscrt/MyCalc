@@ -1,0 +1,562 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="theme-color" content="#f4f1e4">
+  <title>Калькулятор</title>
+  <style>
+    :root {
+      --bg-page: #ece8d9;
+      --bg-calc: #f4f1e4;
+      --bg-digit: #e3dfd1;
+      --bg-digit-active: #d4cfc0;
+      --bg-fn: #d5d0a4;
+      --bg-fn-active: #c5bf8d;
+      --bg-op: #d5d0a4;
+      --bg-op-active: #c5bf8d;
+      --bg-accent: #f4d618;
+      --bg-accent-active: #e2c50c;
+      --text-main: #181816;
+      --text-muted: #5c5a4f;
+      --radius-card: 28px;
+      --radius-circle: 50%;
+      --radius-pill: 9999px;
+      --calc-max-width: 520px;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      height: 100%;
+      width: 100%;
+      background-color: var(--bg-page);
+      color: var(--text-main);
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .calculator {
+      width: 100%;
+      max-width: var(--calc-max-width);
+      background-color: var(--bg-calc);
+      padding: 20px;
+      border-radius: var(--radius-card);
+      box-shadow: 0 20px 44px rgba(24, 24, 22, 0.14);
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .display {
+      padding: 16px 8px 10px;
+      min-height: 168px;
+      max-height: 240px;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      align-items: flex-end;
+      gap: 10px;
+      overflow-y: auto;
+      overflow-x: hidden;
+      scrollbar-width: none;
+    }
+
+    .display::-webkit-scrollbar {
+      display: none;
+    }
+
+    .display__top {
+      width: 100%;
+      font-size: 2.2rem;
+      font-weight: 400;
+      line-height: 1.2;
+      letter-spacing: -0.02em;
+      color: var(--text-muted);
+      min-height: 2.4rem;
+      text-align: right;
+      white-space: normal;
+      overflow-wrap: anywhere;
+      word-break: break-word;
+      text-overflow: clip;
+    }
+
+    .display__bottom {
+      width: 100%;
+      font-size: 3.4rem;
+      font-weight: 400;
+      line-height: 1.12;
+      letter-spacing: -0.02em;
+      color: var(--text-main);
+      text-align: right;
+      white-space: normal;
+      overflow-wrap: anywhere;
+      word-break: break-word;
+      text-overflow: clip;
+    }
+
+    .keypad {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
+      align-items: center;
+      flex-shrink: 0;
+    }
+
+    button.key {
+      border: none;
+      outline: none;
+      cursor: pointer;
+      width: 100%;
+      aspect-ratio: 1 / 1;
+      background-color: var(--bg-digit);
+      color: var(--text-main);
+      font-family: inherit;
+      font-size: 1.9rem;
+      font-weight: 400;
+      border-radius: var(--radius-circle);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.08s ease, background-color 0.12s ease;
+      touch-action: manipulation;
+    }
+
+    button.key:active {
+      transform: scale(0.95);
+      background-color: var(--bg-digit-active);
+    }
+
+    button.key--fn {
+      background-color: var(--bg-fn);
+      color: var(--text-main);
+      font-size: 1.6rem;
+    }
+
+    button.key--fn:active {
+      background-color: var(--bg-fn-active);
+    }
+
+    button.key--op {
+      background-color: var(--bg-op);
+      color: var(--text-main);
+      font-size: 1.85rem;
+    }
+
+    button.key--op:active {
+      background-color: var(--bg-op-active);
+    }
+
+    button.key--clear {
+      background-color: var(--bg-accent);
+      color: var(--text-main);
+      font-size: 1.55rem;
+      font-weight: 500;
+    }
+
+    button.key--clear:active {
+      background-color: var(--bg-accent-active);
+    }
+
+    button.key--eq {
+      grid-column: span 2;
+      aspect-ratio: auto;
+      height: 100%;
+      min-height: 76px;
+      background-color: var(--bg-accent);
+      color: var(--text-main);
+      font-size: 2rem;
+      font-weight: 500;
+      border-radius: var(--radius-pill);
+    }
+
+    button.key--eq:active {
+      background-color: var(--bg-accent-active);
+    }
+
+    @media (max-width: 640px) {
+      .calculator {
+        width: 100vw;
+        max-width: 100vw;
+        height: 100dvh;
+        border-radius: 0;
+        box-shadow: none;
+        justify-content: space-between;
+        padding: 16px 12px 22px;
+      }
+
+      .display {
+        flex: 1 1 auto;
+        min-height: 140px;
+        max-height: none;
+        padding: 18px 10px 12px;
+      }
+
+      .display__top {
+        font-size: 2.3rem;
+      }
+
+      .display__bottom {
+        font-size: 3.7rem;
+      }
+
+      .keypad {
+        gap: 10px;
+      }
+
+      button.key {
+        font-size: 2rem;
+      }
+
+      button.key--fn {
+        font-size: 1.65rem;
+      }
+
+      button.key--op {
+        font-size: 1.95rem;
+      }
+
+      button.key--eq {
+        font-size: 2.1rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="calculator" aria-label="Калькулятор">
+    <section class="display" aria-live="polite">
+      <div id="topLine" class="display__top"></div>
+      <div id="bottomLine" class="display__bottom">0</div>
+    </section>
+
+    <section class="keypad" aria-label="Клавиатура">
+      <button type="button" class="key key--clear" data-action="clear">AC</button>
+      <button type="button" class="key key--fn" data-action="backspace" aria-label="Удалить символ">⌫</button>
+      <button type="button" class="key key--fn" data-action="sqrt" aria-label="Квадратный корень">√</button>
+      <button type="button" class="key key--op" data-action="operator" data-value="/" aria-label="Деление">÷</button>
+
+      <button type="button" class="key" data-action="digit" data-value="7">7</button>
+      <button type="button" class="key" data-action="digit" data-value="8">8</button>
+      <button type="button" class="key" data-action="digit" data-value="9">9</button>
+      <button type="button" class="key key--op" data-action="operator" data-value="*" aria-label="Умножение">×</button>
+
+      <button type="button" class="key" data-action="digit" data-value="4">4</button>
+      <button type="button" class="key" data-action="digit" data-value="5">5</button>
+      <button type="button" class="key" data-action="digit" data-value="6">6</button>
+      <button type="button" class="key key--op" data-action="operator" data-value="-" aria-label="Вычитание">−</button>
+
+      <button type="button" class="key" data-action="digit" data-value="1">1</button>
+      <button type="button" class="key" data-action="digit" data-value="2">2</button>
+      <button type="button" class="key" data-action="digit" data-value="3">3</button>
+      <button type="button" class="key key--op" data-action="operator" data-value="+" aria-label="Сложение">+</button>
+
+      <button type="button" class="key" data-action="digit" data-value="0">0</button>
+      <button type="button" class="key" data-action="digit" data-value="." aria-label="Десятичная точка">.</button>
+      <button type="button" class="key key--eq" data-action="equals" aria-label="Равно">=</button>
+    </section>
+  </main>
+
+  <script>
+    (() => {
+      const MAX_DECIMALS = 4;
+      const OPERATORS = new Set(['+', '−', '×', '÷']);
+      const OP_MAP = {
+        '/': '÷',
+        '*': '×',
+        '-': '−',
+        '+': '+'
+      };
+
+      const displayEl = document.querySelector('.display');
+      const topEl = document.getElementById('topLine');
+      const bottomEl = document.getElementById('bottomLine');
+      const keypadEl = document.querySelector('.keypad');
+
+      let expr = '0';
+      let topText = '';
+      let justEvaluated = false;
+
+      function formatNumber(num) {
+        if (!Number.isFinite(num)) return 'Ошибка';
+        const factor = 10 ** MAX_DECIMALS;
+        const rounded = Math.round((num + Number.EPSILON) * factor) / factor;
+        return String(rounded);
+      }
+
+      // Сначала держим максимальный шрифт, при переполнении плавно уменьшаем до minRem,
+      // а если и на minRem не влезает — разрешаем перенос на новую строку.
+      function adjustFontAndWrap(el, maxRem, minRem) {
+        const availableWidth = el.clientWidth;
+        if (!availableWidth || !el.textContent) {
+          el.style.fontSize = `${maxRem}rem`;
+          el.style.whiteSpace = 'normal';
+          return;
+        }
+
+        // Временно запрещаем перенос, чтобы точно измерить длину в одну строку
+        el.style.whiteSpace = 'nowrap';
+        let size = maxRem;
+        el.style.fontSize = `${size}rem`;
+
+        while (el.scrollWidth > availableWidth && size > minRem) {
+          size = Math.max(minRem, +(size - 0.1).toFixed(2));
+          el.style.fontSize = `${size}rem`;
+        }
+
+        // Если даже на минимальном размере не помещается — включаем перенос
+        if (el.scrollWidth > availableWidth) {
+          el.style.whiteSpace = 'normal';
+        }
+      }
+
+      function updateDisplayTypography() {
+        const isMobile = window.innerWidth <= 640;
+        adjustFontAndWrap(topEl, isMobile ? 2.3 : 2.2, isMobile ? 1.5 : 1.45);
+        adjustFontAndWrap(bottomEl, isMobile ? 3.7 : 3.4, isMobile ? 2.2 : 2.1);
+      }
+
+      function render() {
+        topEl.textContent = topText;
+        bottomEl.textContent = expr;
+        updateDisplayTypography();
+        requestAnimationFrame(() => {
+          displayEl.scrollTop = displayEl.scrollHeight;
+        });
+      }
+
+      function clearAll() {
+        expr = '0';
+        topText = '';
+        justEvaluated = false;
+        render();
+      }
+
+      function getCurrentNumberToken(str) {
+        const match = str.match(/(-?\d+(?:\.\d*)?|\.\d*)$/);
+        return match ? match[0] : '';
+      }
+
+      function canAppendDigitToToken(token, digit) {
+        if (!token) return digit !== '.';
+        if (digit === '.') {
+          return !token.includes('.');
+        }
+        const dotIdx = token.indexOf('.');
+        if (dotIdx !== -1 && token.length - dotIdx - 1 >= MAX_DECIMALS) {
+          return false;
+        }
+        return true;
+      }
+
+      function inputDigit(digit) {
+        if (expr === 'Ошибка' || justEvaluated) {
+          expr = digit === '.' ? '0.' : digit;
+          topText = '';
+          justEvaluated = false;
+          render();
+          return;
+        }
+
+        const lastChar = expr[expr.length - 1];
+        if (OPERATORS.has(lastChar)) {
+          const nextPiece = digit === '.' ? '0.' : digit;
+          expr += nextPiece;
+          render();
+          return;
+        }
+
+        const token = getCurrentNumberToken(expr);
+        if (!canAppendDigitToToken(token, digit)) {
+          return;
+        }
+
+        if (expr === '0' && digit !== '.') {
+          expr = digit;
+        } else if (token === '0' && digit !== '.') {
+          expr = expr.slice(0, -1) + digit;
+        } else {
+          expr += digit;
+        }
+
+        render();
+      }
+
+      function inputOperator(rawOp) {
+        const op = OP_MAP[rawOp] || rawOp;
+        if (expr === 'Ошибка') {
+          clearAll();
+          return;
+        }
+
+        if (justEvaluated) {
+          topText = '';
+          justEvaluated = false;
+          expr = `${expr}${op}`;
+          render();
+          return;
+        }
+
+        const lastChar = expr[expr.length - 1];
+        if (OPERATORS.has(lastChar)) {
+          expr = expr.slice(0, -1) + op;
+        } else if (lastChar === '.') {
+          expr = `${expr}0${op}`;
+        } else {
+          expr += op;
+        }
+
+        render();
+      }
+
+      function backspace() {
+        if (expr === 'Ошибка' || justEvaluated) {
+          clearAll();
+          return;
+        }
+
+        if (expr.length <= 1) {
+          expr = '0';
+        } else {
+          expr = expr.slice(0, -1);
+        }
+
+        render();
+      }
+
+      function evaluateExpression(sourceExpr) {
+        let normalized = sourceExpr
+          .replace(/×/g, '*')
+          .replace(/÷/g, '/')
+          .replace(/−/g, '-');
+
+        normalized = normalized.replace(/[+\-*/.]+$/, '');
+        if (!normalized) return 0;
+
+        const tokens = [];
+        let i = 0;
+        while (i < normalized.length) {
+          const ch = normalized[i];
+          if (ch === ' ') {
+            i++;
+            continue;
+          }
+
+          const isUnaryMinus =
+            ch === '-' &&
+            (tokens.length === 0 || typeof tokens[tokens.length - 1] === 'string');
+
+          if ((ch >= '0' && ch <= '9') || ch === '.' || isUnaryMinus) {
+            let numStr = '';
+            if (isUnaryMinus) {
+              numStr += '-';
+              i++;
+            }
+            while (i < normalized.length && ((normalized[i] >= '0' && normalized[i] <= '9') || normalized[i] === '.')) {
+              numStr += normalized[i];
+              i++;
+            }
+            const parsed = Number(numStr);
+            if (!Number.isFinite(parsed)) return NaN;
+            tokens.push(parsed);
+          } else if (ch === '+' || ch === '-' || ch === '*' || ch === '/') {
+            tokens.push(ch);
+            i++;
+          } else {
+            return NaN;
+          }
+        }
+
+        if (tokens.length === 0 || typeof tokens[0] !== 'number') return NaN;
+
+        const afterMulDiv = [tokens[0]];
+        for (let t = 1; t < tokens.length; t += 2) {
+          const op = tokens[t];
+          const rhs = tokens[t + 1];
+          if (typeof rhs !== 'number') return NaN;
+          if (op === '*' || op === '/') {
+            const lhs = afterMulDiv.pop();
+            if (op === '/') {
+              if (rhs === 0) return NaN;
+              afterMulDiv.push(lhs / rhs);
+            } else {
+              afterMulDiv.push(lhs * rhs);
+            }
+          } else {
+            afterMulDiv.push(op, rhs);
+          }
+        }
+
+        let total = afterMulDiv[0];
+        for (let t = 1; t < afterMulDiv.length; t += 2) {
+          const op = afterMulDiv[t];
+          const rhs = afterMulDiv[t + 1];
+          if (op === '+') total += rhs;
+          else if (op === '-') total -= rhs;
+          else return NaN;
+        }
+
+        return total;
+      }
+
+      function equals() {
+        if (expr === 'Ошибка' || justEvaluated) return;
+        const cleanExpr = expr.replace(/[+\-×÷−.]+$/, '') || '0';
+        const rawResult = evaluateExpression(cleanExpr);
+        topText = cleanExpr;
+        expr = formatNumber(rawResult);
+        justEvaluated = true;
+        render();
+      }
+
+      function squareRoot() {
+        if (expr === 'Ошибка') {
+          clearAll();
+          return;
+        }
+
+        const baseExpr = justEvaluated ? expr : (expr.replace(/[+\-×÷−.]+$/, '') || '0');
+        const value = justEvaluated ? Number(baseExpr) : evaluateExpression(baseExpr);
+
+        if (!Number.isFinite(value) || value < 0) {
+          topText = `√(${baseExpr})`;
+          expr = 'Ошибка';
+          justEvaluated = true;
+          render();
+          return;
+        }
+
+        topText = `√(${baseExpr})`;
+        expr = formatNumber(Math.sqrt(value));
+        justEvaluated = true;
+        render();
+      }
+
+      keypadEl.addEventListener('click', (event) => {
+        const btn = event.target.closest('button.key');
+        if (!btn) return;
+        const { action, value } = btn.dataset;
+        switch (action) {
+          case 'clear': clearAll(); break;
+          case 'backspace': backspace(); break;
+          case 'digit': inputDigit(value); break;
+          case 'operator': inputOperator(value); break;
+          case 'equals': equals(); break;
+          case 'sqrt': squareRoot(); break;
+        }
+      });
+
+      window.addEventListener('resize', updateDisplayTypography);
+
+      render();
+    })();
+  </script>
+</body>
+</html>
